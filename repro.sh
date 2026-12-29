@@ -15,11 +15,31 @@ explained="$(dotnet tunit-impact explain --base "$base" --semantic --reachable -
 selected="$(sed -nE 's/^  (.+)\.1\.1\.([^.]+)\.1\.1\.0 <- .*/\1.\2/p' <<< "$explained" | sort)"
 expected="$(cat "$case/expected.txt")"
 
-report() {
-  printf '\n== Expected tests\n%s\n' "${expected:-none}"
-  printf '\n== Selected tests\n%s\n' "${selected:-none}"
-  printf '\n== Reasons\n%s\n' "$explained"
+printf '\n== Expected tests\n%s\n' "${expected:-none}"
+printf '\n== Selected tests\n%s\n' "${selected:-none}"
+printf '\n== Reasons\n%s\n' "$explained"
+
+# The table on the summary page of a GitHub Actions run.
+summary() {
+  [ "$selected" = "$expected" ] && echo "## ✅ Impact selects the expected tests" || echo "## ❌ Impact does not select the expected tests"
+  echo
+  if [ -z "$selected$expected" ]; then
+    echo "The edit cannot affect any test, and Impact selects none."
+  else
+    echo "| Test | The edit can affect it | Impact selects it | Result |"
+    echo "| --- | :---: | :---: | --- |"
+    printf '%s\n' "$expected" "$selected" | sed '/^$/d' | sort -u | while read -r test; do
+      affected=no; grep -qxF "$test" <<< "$expected" && affected=yes
+      chosen=no; grep -qxF "$test" <<< "$selected" && chosen=yes
+      case "$affected-$chosen" in
+        yes-yes) result="✅ correct" ;;
+        no-yes) result="❌ not necessary" ;;
+        *) result="❌ missed" ;;
+      esac
+      echo "| \`$test\` | $affected | $chosen | $result |"
+    done
+  fi
+  printf '\n<details><summary>Reasons that Impact gives</summary>\n\n```\n%s\n```\n\n</details>\n' "$explained"
 }
-report
-[ -z "${GITHUB_STEP_SUMMARY:-}" ] || { echo '```'; report; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-[ "$selected" = "$expected" ] || { printf '\nImpact selects more or other tests than expected.\n'; exit 1; }
+[ -z "${GITHUB_STEP_SUMMARY:-}" ] || summary >> "$GITHUB_STEP_SUMMARY"
+[ "$selected" = "$expected" ] || { printf '\nImpact does not select the expected tests.\n'; exit 1; }
