@@ -1,2 +1,2 @@
-Jobs.Awaited.Tests.JobTests.Doubles
+Jobs.Discard.Tests.JobTests.Doubles
 Jobs.Tests.JobTests.Doubles
