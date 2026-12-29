@@ -4,7 +4,7 @@ public static class Job
 {
     public static int Double(int value)
     {
-        return value * 2;
+        return value + value;
     }
 
     public static async Task RunAsync() => await Task.Yield();
