@@ -5,7 +5,7 @@ They use TUnit 1.96.0 and TUnit.Impact.Cli 1.96.0-beta on .NET 10.
 
 Each folder on `main` is one case, and its `expected.txt` lists the tests that the edit can affect. The branch `edit/<folder>` has the edit, and nothing else.
 
-GitHub Actions runs Impact on the pull request of each branch. The check fails when Impact selects other tests than expected, so a failed check shows the problem. The summary page of the run has a table of the tests.
+GitHub Actions runs Impact on the pull request of each branch. The check fails when Impact selects other tests than expected, so a failed check shows the problem. A comment on the pull request shows the tests in a table.
 
 | Branch | Edit | Expected | Actual |
 | --- | --- | --- | --- |

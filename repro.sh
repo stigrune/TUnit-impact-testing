@@ -19,7 +19,7 @@ printf '\n== Expected tests\n%s\n' "${expected:-none}"
 printf '\n== Selected tests\n%s\n' "${selected:-none}"
 printf '\n== Reasons\n%s\n' "$explained"
 
-# The table on the summary page of a GitHub Actions run.
+# The table for the summary page of a GitHub Actions run and the comment on the pull request.
 summary() {
   [ "$selected" = "$expected" ] && echo "## ✅ Impact selects the expected tests" || echo "## ❌ Impact does not select the expected tests"
   echo
@@ -41,5 +41,5 @@ summary() {
   fi
   printf '\n<details><summary>Reasons that Impact gives</summary>\n\n```\n%s\n```\n\n</details>\n' "$explained"
 }
-[ -z "${GITHUB_STEP_SUMMARY:-}" ] || summary >> "$GITHUB_STEP_SUMMARY"
+[ -z "${GITHUB_STEP_SUMMARY:-}" ] || summary | tee -a "$GITHUB_STEP_SUMMARY" > "$RUNNER_TEMP/summary.md"
 [ "$selected" = "$expected" ] || { printf '\nImpact does not select the expected tests.\n'; exit 1; }
