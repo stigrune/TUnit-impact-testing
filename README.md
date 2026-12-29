@@ -3,7 +3,9 @@
 Small examples of edits for which [TUnit Impact](https://github.com/thomhurst/TUnit/blob/main/docs/docs/execution/impact.md) selects more tests than necessary.
 They use TUnit 1.96.0 and TUnit.Impact.Cli 1.96.0-beta on .NET 10.
 
-Each folder on `main` is one case. The branch `edit/<folder>` has the edit, and nothing else.
+Each folder on `main` is one case, and its `expected.txt` lists the tests that the edit can affect. The branch `edit/<folder>` has the edit, and nothing else.
+
+GitHub Actions runs Impact on each branch. The check fails when Impact selects other tests than expected, so a failed check shows the problem.
 
 | Branch | Edit | Expected | Actual |
 | --- | --- | --- | --- |
@@ -12,7 +14,7 @@ Each folder on `main` is one case. The branch `edit/<folder>` has the edit, and 
 | [`edit/unawaited-call`](https://github.com/stigrune/TUnit-impact-testing/compare/main...edit/unawaited-call) | The body of `Job.Double` | `Doubles` in both test projects | Every test of `Jobs.Tests`, because Impact reports an error that the build does not report |
 | [`edit/new-class-using`](https://github.com/stigrune/TUnit-impact-testing/compare/main...edit/new-class-using) | A new class, and the `using` for its interface | No tests | Every test |
 
-The branch [`edit/new-class-full-name`](https://github.com/stigrune/TUnit-impact-testing/compare/main...edit/new-class-full-name) adds the same class as `edit/new-class-using`, but writes the full name of the interface. Impact then selects no tests.
+The branch [`edit/new-class-full-name`](https://github.com/stigrune/TUnit-impact-testing/compare/main...edit/new-class-full-name) adds the same class as `edit/new-class-using`, but writes the full name of the interface. Impact then selects no tests, and the check passes.
 
 ## Run a case
 
@@ -24,3 +26,5 @@ cd TUnit-impact-testing
 git switch edit/ef-configurations
 ./repro.sh
 ```
+
+The script prints the expected tests, the selected tests and the reasons. It exits with code 1 when the selected tests differ from the expected tests.
