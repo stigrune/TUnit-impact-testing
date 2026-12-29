@@ -9,3 +9,8 @@ public class CountTests
         await Assert.That(two).IsEqualTo(2);
     }
 }
+
+public sealed class CountFixture : TUnit.Core.Interfaces.IAsyncInitializer
+{
+    public Task InitializeAsync() => Task.CompletedTask;
+}
