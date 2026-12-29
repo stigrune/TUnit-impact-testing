@@ -13,7 +13,7 @@ public class InvoiceConfiguration : IEntityTypeConfiguration<Invoice>
 {
     public void Configure(EntityTypeBuilder<Invoice> builder)
     {
-        builder.Property(e => e.Name).HasMaxLength(10);
+        builder.Property(e => e.Name).HasMaxLength(20);
     }
 }
 
