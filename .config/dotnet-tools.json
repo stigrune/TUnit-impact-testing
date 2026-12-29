@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "isRoot": true,
+  "tools": {
+    "tunit.impact.cli": {
+      "version": "1.96.0-beta",
+      "commands": ["tunit-impact"]
+    }
+  }
+}
